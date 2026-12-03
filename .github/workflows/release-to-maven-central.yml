@@ -12,12 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "Release version ${{ github.event.inputs.releaseversion }}!"
+          echo "Release version $RELEASE_VERSION!"
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.releaseversion }}
 
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Set up Maven Central Repository
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: 'temurin'
@@ -27,15 +29,20 @@ jobs:
 
       - name: Install GPG Secret Key
         run: |
-          cat <(echo -e "${{ secrets.MAVEN_GPG_PRIVATE_KEY }}") | gpg --batch --import
+          cat <(echo -e "$MAVEN_GPG_PRIVATE_KEY") | gpg --batch --import
           gpg --list-secret-keys --keyid-format LONG
+        env:
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
 
       - name: Set projects Maven version to GitHub Action GUI set version
-        run: mvn versions:set "-DnewVersion=${{ github.event.inputs.releaseversion }}"
+        run: mvn org.codehaus.mojo:versions-maven-plugin:2.25.3:set "-DnewVersion=$RELEASE_VERSION"
+        env:
+          RELEASE_VERSION: ${{ github.event.inputs.releaseversion }}
 
       - name: Publish package
-        run: mvn --batch-mode -Prelease -Dgpg.passphrase=${{ secrets.MAVEN_GPG_PASSPHRASE }} -Dgpg.pinentry-mode=loopback clean deploy -DskipTests
+        run: mvn --batch-mode -Prelease "-Dgpg.passphrase=$MAVEN_GPG_PASSPHRASE" -Dgpg.pinentry-mode=loopback clean deploy -DskipTests
         env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
           MAVEN_USERNAME: ${{ secrets.OSS_SONATYPE_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.OSS_SONATYPE_PASSWORD }}
 
