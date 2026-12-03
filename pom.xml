@@ -83,15 +83,14 @@ SOFTWARE.
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <spring-boot.version>4.1.2</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
         <maven.javadoc.failOnError>false</maven.javadoc.failOnError>
         <jacoco.version>0.8.16</jacoco.version>
         <hashids.version>1.0.3</hashids.version>
 
-        <pebble.version>4.1.2</pebble.version>
-        <!-- Jackson 3 compatible fork until swagger-core / springdoc release official Jackson 3 support (swagger-api/swagger-core#4991) -->
-        <springdoc-openapi.version>5.1.0</springdoc-openapi.version>
-        <swagger.version>4.0.6</swagger.version>
+        <pebble.version>4.2.0</pebble.version>
+        <springdoc-openapi.version>3.2.1</springdoc-openapi.version>
+        <swagger.version>3.0.0</swagger.version>
         <lombok.version>1.18.48</lombok.version>
         <hypersistence-tsid.version>2.1.4</hypersistence-tsid.version>
         <typescript-generator.version>4.2.1</typescript-generator.version>

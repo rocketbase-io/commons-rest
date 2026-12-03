@@ -3,7 +3,6 @@ package io.rocketbase.commons.openapi;
 import io.rocketbase.commons.config.OpenApiGeneratorProperties;
 import io.rocketbase.commons.openapi.model.ReactQueryVersion;
 import io.rocketbase.commons.openapi.util.ReflectionPropertyHelper;
-import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.springframework.boot.data.autoconfigure.web.DataWebProperties;
 
@@ -60,7 +59,7 @@ public class StandaloneClientGenerator {
 
         // Read OpenAPI specification
         System.out.println("Reading OpenAPI specification...");
-        OpenAPI openAPI = Json.mapper().readValue(openapiFile, OpenAPI.class);
+        OpenAPI openAPI = OpenApiDocuments.read(openapiFile);
         System.out.println("✓ OpenAPI spec loaded successfully");
 
         // Create configuration

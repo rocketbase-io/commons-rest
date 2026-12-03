@@ -2,7 +2,6 @@ package io.rocketbase.commons.openapi;
 
 import io.rocketbase.commons.config.OpenApiGeneratorProperties;
 import io.rocketbase.commons.openapi.model.ReactQueryVersion;
-import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,8 +49,9 @@ class TypeScriptCompilationTest {
         // empty src/ and this test passed without ever typechecking a real client.
         OpenAPI openAPI;
         try (java.io.InputStream apiDocs = new URL(baseUrl + "/v3/api-docs").openStream()) {
-            openAPI = Json.mapper().readValue(apiDocs, OpenAPI.class);
+            openAPI = OpenApiDocuments.read(apiDocs.readAllBytes());
         }
+        assertTrue(openAPI.getOpenapi().startsWith("3.1"), "springdoc should serve OpenAPI 3.1, got " + openAPI.getOpenapi());
 
         Path outputDir = tempDir.resolve("typescript-client");
         clientCreatorService.generateClientToFileSystem(

@@ -111,13 +111,6 @@ any query field of your own and you were already on the correct branch, as
 `useInfiniteActivityFindAll` was. A TypeScript error at the call site tells you which hooks,
 if any, are affected.
 
-<Aside type="note" title="swagger annotations">
-	v4 temporarily depends on the <code>io.github.vpelikh</code> fork of the swagger
-	annotations/springdoc starter — a Jackson-3-compatible build, until official Jackson 3
-	support lands in swagger-core/springdoc (see swagger-api/swagger-core#4991). This is
-	transparent for consumers.
-</Aside>
-
 ## Checklist
 
 1. Upgrade to Spring Boot 4 first (with your app still on commons-rest 3.5.x it will fail —

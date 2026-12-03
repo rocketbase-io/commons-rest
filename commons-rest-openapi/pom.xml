@@ -13,7 +13,7 @@
     <name>Commons REST OpenAPI</name>
 
     <dependencies>
-        <!-- explicit: no longer pulled in transitively since springdoc-openapi 5.x -->
+        <!-- explicit: no longer pulled in transitively since swagger-core 3 -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
@@ -61,7 +61,7 @@
         </dependency>
 
         <dependency>
-            <groupId>io.github.vpelikh</groupId>
+            <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
             <version>${springdoc-openapi.version}</version>
         </dependency>

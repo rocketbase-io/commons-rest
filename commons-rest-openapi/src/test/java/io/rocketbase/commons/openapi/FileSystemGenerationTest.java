@@ -58,7 +58,7 @@ public class FileSystemGenerationTest {
         log.info("Downloaded OpenAPI spec to: {}", openapiFile.getAbsolutePath());
 
         // Parse OpenAPI
-        OpenAPI openAPI = Json.mapper().readValue(openapiFile, OpenAPI.class);
+        OpenAPI openAPI = OpenApiDocuments.read(openapiFile);
 
         // Generate client to file system
         Path outputDir = tempDir.resolve("typescript-client");
@@ -93,7 +93,7 @@ public class FileSystemGenerationTest {
         File openapiFile = tempDir.resolve("openapi.json").toFile();
         download(new URL(baseUrl + "/v3/api-docs"), openapiFile);
 
-        OpenAPI openAPI = Json.mapper().readValue(openapiFile, OpenAPI.class);
+        OpenAPI openAPI = OpenApiDocuments.read(openapiFile);
 
         // Test all React Query versions
         for (ReactQueryVersion version : ReactQueryVersion.values()) {

@@ -9,7 +9,6 @@ import io.pebbletemplates.pebble.template.PebbleTemplate;
 import io.rocketbase.commons.config.OpenApiGeneratorProperties;
 import io.rocketbase.commons.openapi.model.OpenApiController;
 import io.rocketbase.commons.openapi.model.ReactQueryVersion;
-import io.swagger.v3.core.util.Json;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -92,7 +91,7 @@ public class OpenApiClientCreatorService {
     @SneakyThrows
     protected OpenAPI readOpenApi(HttpServletRequest request) {
         byte[] openapiJson = openApiWebMvcResource.openapiJson(request, Constants.DEFAULT_API_DOCS_URL, Locale.getDefault());
-        return Json.mapper().readValue(openapiJson, OpenAPI.class);
+        return OpenApiDocuments.read(openapiJson);
     }
 
     /**
@@ -429,6 +428,7 @@ public class OpenApiClientCreatorService {
             PebbleEngine engine = new PebbleEngine.Builder()
                     .loader(classpathLoader)
                     .autoEscaping(false)
+                    .methodAccessValidator(new TemplateMethodAccessValidator())
                     .extension(new AbstractExtension() {
                         @Override
                         public Map<String, Function> getFunctions() {

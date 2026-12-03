@@ -22,15 +22,15 @@
         <maven.javadoc.failOnError>false</maven.javadoc.failOnError>
 
         <!-- dep versions -->
-        <spring-boot.version>4.1.1</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
 
         <lombok.version>1.18.48</lombok.version>
 
-        <jacoco.version>0.8.15</jacoco.version>
-        <testcontainers.version>2.0.4</testcontainers.version>
-        <hibernate-utils.version>3.15.3</hibernate-utils.version>
+        <jacoco.version>0.8.16</jacoco.version>
+        <testcontainers.version>2.0.5</testcontainers.version>
+        <hibernate-utils.version>3.16.0</hibernate-utils.version>
         <!-- rest-assured no longer managed by the Spring Boot 4 BOM -->
-        <rest-assured.version>6.0.0</rest-assured.version>
+        <rest-assured.version>7.0.0</rest-assured.version>
     </properties>
 
     <modules>

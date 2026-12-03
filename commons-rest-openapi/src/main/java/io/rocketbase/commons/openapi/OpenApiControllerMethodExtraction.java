@@ -150,7 +150,7 @@ public class OpenApiControllerMethodExtraction {
         }
 
         // Basic type
-        String type = schema.getType();
+        String type = OpenApiDocuments.typeOf(schema);
         if (type == null) return "unknown";
 
         switch (type) {

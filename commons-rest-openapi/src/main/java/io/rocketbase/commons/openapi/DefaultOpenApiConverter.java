@@ -271,10 +271,15 @@ public class DefaultOpenApiConverter implements OpenApiConverter {
         if (schema == null) {
             return "unknown";
         }
-        String type = schema.get$ref() != null ? removeRefPath(schema.get$ref()) : schema.getType();
-        if (schema instanceof ArraySchema) {
-            Schema<?> item = ((ArraySchema) schema).getItems();
-            type = convertType(item.getType() != null ? item.getType() : removeRefPath(item.get$ref())) + "[]";
+        String type = schema.get$ref() != null ? removeRefPath(schema.get$ref()) : OpenApiDocuments.typeOf(schema);
+        // OpenAPI 3.0 parses arrays into ArraySchema, 3.1 into a plain Schema with type "array"
+        if (schema instanceof ArraySchema || (schema.get$ref() == null && "array".equals(type))) {
+            Schema<?> item = schema.getItems();
+            if (item == null) {
+                return "unknown[]";
+            }
+            String itemType = OpenApiDocuments.typeOf(item);
+            type = convertType(itemType != null ? itemType : removeRefPath(item.get$ref())) + "[]";
         } else {
             type = convertType(type);
         }

@@ -44,7 +44,6 @@
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
-            <version>2.4.240</version>
         </dependency>
 
         <dependency>
@@ -56,7 +55,7 @@
         <dependency>
             <groupId>com.devskiller</groupId>
             <artifactId>jfairy</artifactId>
-            <version>0.9.0</version>
+            <version>0.10.0</version>
         </dependency>
 
         <!-- Test -->
@@ -68,6 +67,13 @@
         <dependency>
             <groupId>io.rest-assured</groupId>
             <artifactId>spring-mock-mvc</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- since rest-assured 7 the json path engine is a separate artifact -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>json-path-gpath</artifactId>
             <version>${rest-assured.version}</version>
             <scope>test</scope>
         </dependency>

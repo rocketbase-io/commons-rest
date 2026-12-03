@@ -38,9 +38,8 @@ SOFTWARE.
     <name>Commons REST API</name>
 
     <dependencies>
-        <!-- Jackson 3 compatible swagger-annotations fork (swagger-api/swagger-core#4991) -->
         <dependency>
-            <groupId>io.github.vpelikh</groupId>
+            <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations</artifactId>
             <version>${swagger.version}</version>
             <scope>provided</scope>
