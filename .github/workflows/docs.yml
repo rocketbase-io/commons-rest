@@ -26,7 +26,6 @@ jobs:
         uses: withastro/action@v6
         with:
           path: ./docs
-          package-manager: pnpm@10.9.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
