@@ -43,7 +43,7 @@ public class OpenApiController implements Serializable {
                         if (packMap.containsKey(i.getName())) {
                             packMap.get(i.getName()).getTypes().addAll(i.getTypes());
                         } else {
-                            packMap.put(i.getName(), i);
+                            packMap.put(i.getName(), new ImportGroup(i.getName(), new TreeSet<>(i.getTypes())));
                         }
                     });
         }
@@ -62,7 +62,7 @@ public class OpenApiController implements Serializable {
                 .map(OpenApiControllerMethodExtraction::getShortInputType)
                 .filter(v -> !Nulls.notNull(typeConverter, TypeScriptTypeConverter::getNativeTypes, Collections.emptySet())
                         .contains(v.toLowerCase()))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 
     public String getFilename() {

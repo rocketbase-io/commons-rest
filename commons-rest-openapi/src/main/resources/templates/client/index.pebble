@@ -1,5 +1,5 @@
 /* eslint-disable no-use-before-define */
-// generated {{ timestamp | date("yyyy-MM-dd HH:mm:ss", timeZone="Europe/Berlin") }}
+{{ fileHeader }}
 
 import type { AxiosInstance, AxiosRequestConfig } from "axios";
 import * as React from "react";

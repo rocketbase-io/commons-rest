@@ -183,7 +183,7 @@ public class ZodSchemaGenerator {
     protected Set<Class<?>> discoverIncludeRoots() {
         Set<Class<?>> roots = new LinkedHashSet<>();
         ClassLoader cl = Thread.currentThread().getContextClassLoader();
-        for (String fqn : typeMapping.keySet()) {
+        for (String fqn : new TreeSet<>(typeMapping.keySet())) {
             try {
                 Class<?> clazz = Class.forName(fqn, false, cl);
                 ZodSchema annotation = clazz.getAnnotation(ZodSchema.class);
@@ -437,10 +437,12 @@ public class ZodSchemaGenerator {
     }
 
     protected Set<Class<?>> loadClasses(Set<String> classNames) {
-        Set<Class<?>> classes = new HashSet<>();
+        // insertion-ordered by class name: the roots drive the topological emission order,
+        // and a HashSet<Class> would iterate in identity-hash order that differs per JVM run
+        Set<Class<?>> classes = new LinkedHashSet<>();
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 
-        for (String className : classNames) {
+        for (String className : new TreeSet<>(classNames)) {
             try {
                 Class<?> clazz = Class.forName(className, false, classLoader);
                 // Only include "Cmd" classes (commands)

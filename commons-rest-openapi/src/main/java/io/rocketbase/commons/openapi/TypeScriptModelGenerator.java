@@ -94,10 +94,12 @@ public class TypeScriptModelGenerator {
      * Loads Java classes from class names and applies exclusion filters.
      */
     protected Set<Class<?>> loadClasses(Set<String> classNames) {
-        Set<Class<?>> classes = new HashSet<>();
+        // insertion-ordered by class name: a HashSet<Class> iterates in identity-hash order,
+        // which differs per JVM run and would shuffle the generated output
+        Set<Class<?>> classes = new LinkedHashSet<>();
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 
-        for (String className : classNames) {
+        for (String className : new TreeSet<>(classNames)) {
             try {
                 Class<?> clazz = Class.forName(className, false, classLoader);
 
@@ -163,6 +165,9 @@ public class TypeScriptModelGenerator {
         settings.newline = "\n";
         settings.quotes = "\"";
         settings.indentString = "  ";
+        // alphabetical declarations keep types.ts stable across builds and API changes
+        settings.sortDeclarations = true;
+        settings.sortTypeDeclarations = true;
 
         // Type mappings - use config values
         Map<String, String> typeMappings = new HashMap<>(filterAvailableTypeMappings(getCustomTypeMappings()));

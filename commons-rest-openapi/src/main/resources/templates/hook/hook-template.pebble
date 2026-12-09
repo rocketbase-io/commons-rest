@@ -1,7 +1,11 @@
 /* eslint-disable no-use-before-define */
-// generated {{ timestamp | date("yyyy-MM-dd HH:mm:ss", timeZone="Europe/Berlin") }}
+{{ fileHeader }}
 
-{% if controller.fieldImports is not empty %}import type { {% for fieldImport in controller.fieldImports %}{{ fieldImport }}{% if not loop.last %}, {% endif %}{% endfor %} } from "{{- generatorConfig.srcNavigation -}}{{- generatorConfig.clientFolder -}}";
+{% if controller.fieldImports is not empty %}import type {
+{% for fieldImport in controller.fieldImports %}
+  {{ fieldImport }},
+{% endfor %}
+} from "{{- generatorConfig.srcNavigation -}}{{- generatorConfig.clientFolder -}}";
 {% endif %}
 {% if reactQueryVersion.number >= 5 %}import type { {{ groupName }} } from "{{- generatorConfig.srcNavigation -}}{{- generatorConfig.clientFolder -}}";{% endif %}
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient, type UseQueryOptions, type UseInfiniteQueryOptions, type UseMutationOptions {% if reactQueryVersion.number >= 4 %}, type InfiniteData{% endif %}{% if reactQueryVersion.number >= 5 %}, queryOptions, infiniteQueryOptions {% endif %} } from "{{- reactQueryVersion.packageName -}}";

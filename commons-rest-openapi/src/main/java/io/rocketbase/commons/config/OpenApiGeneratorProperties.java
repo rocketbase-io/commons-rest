@@ -83,6 +83,16 @@ public class OpenApiGeneratorProperties {
     private String zodInferTypeSuffix = "";
 
     /**
+     * Pebble template for the header line of the generated client and hook files. It sees the
+     * same variables as the templates, e.g. to get the former timestamp back:
+     * {@code // generated {{ timestamp | date("yyyy-MM-dd HH:mm:ss", timeZone="Europe/Berlin") }}}.
+     * The default has no build-dependent parts, so regenerating an unchanged API yields identical
+     * files and branches generated at different times don't conflict on every file.
+     * Empty omits the line.
+     */
+    private String fileHeader = "// Auto-generated – DO NOT EDIT";
+
+    /**
      * Gets the full output path for generated client.
      *
      * @param buildDirectory The Maven build directory (typically "target")

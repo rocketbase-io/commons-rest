@@ -4,6 +4,7 @@ import io.pebbletemplates.pebble.PebbleEngine;
 import io.pebbletemplates.pebble.extension.AbstractExtension;
 import io.pebbletemplates.pebble.extension.Function;
 import io.pebbletemplates.pebble.loader.ClasspathLoader;
+import io.pebbletemplates.pebble.loader.StringLoader;
 import io.pebbletemplates.pebble.template.EvaluationContext;
 import io.pebbletemplates.pebble.template.PebbleTemplate;
 import io.rocketbase.commons.config.OpenApiGeneratorProperties;
@@ -24,6 +25,7 @@ import java.beans.Introspector;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -151,6 +153,7 @@ public class OpenApiClientCreatorService {
         context.put("generatorConfig", openApiGeneratorProperties);
         context.put("springDataWebConfig", springDataWebProperties);
         context.put("reactQueryVersion", reactQueryVersion);
+        context.put("fileHeader", renderFileHeader(context));
 
         try {
             // STEP 4: Generate model index (re-exports generated types)
@@ -180,7 +183,8 @@ public class OpenApiClientCreatorService {
      */
     @SneakyThrows
     public List<OpenApiController> getControllersFromOpenApi(OpenAPI openAPI, TypeScriptTypeConverter typeConverter) {
-        Map<String, List<OpenApiControllerMethodExtraction>> remapped = new HashMap<>();
+        // sorted by controller bean so controllers keep their place in the generated index files
+        Map<String, List<OpenApiControllerMethodExtraction>> remapped = new TreeMap<>();
         for (Map.Entry<String, PathItem> entry : openAPI.getPaths().entrySet()) {
             addOperation(remapped, PathItem.HttpMethod.GET, entry.getKey(), entry.getValue().getGet(), typeConverter);
             addOperation(remapped, PathItem.HttpMethod.PUT, entry.getKey(), entry.getValue().getPut(), typeConverter);
@@ -189,8 +193,45 @@ public class OpenApiClientCreatorService {
             addOperation(remapped, PathItem.HttpMethod.PATCH, entry.getKey(), entry.getValue().getPatch(), typeConverter);
         }
         return remapped.entrySet().stream()
-                .map(e -> new OpenApiController(e.getKey(), e.getValue(), typeConverter))
+                .map(e -> new OpenApiController(e.getKey(), sortMethods(e.getValue()), typeConverter))
                 .collect(Collectors.toList());
+    }
+
+    /**
+     * Orders a controller's methods by name, then path and HTTP method, so the generated files
+     * don't depend on the order springdoc happens to list the paths in.
+     */
+    protected List<OpenApiControllerMethodExtraction> sortMethods(List<OpenApiControllerMethodExtraction> methods) {
+        List<OpenApiControllerMethodExtraction> sorted = new ArrayList<>(methods);
+        sorted.sort(Comparator.comparing(OpenApiControllerMethodExtraction::getMethodName, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(m -> Objects.toString(m.getConfig().getPath(), ""))
+                .thenComparing(m -> Objects.toString(m.getConfig().getHttpMethod(), "")));
+        return sorted;
+    }
+
+    /**
+     * Renders the configured fileHeader template with the generation context, including its
+     * trailing newline; an empty string when no header is configured. Rendered here rather than
+     * in the templates because Pebble trims the newline after a tag, which would leave an empty
+     * line or glue lines together.
+     */
+    protected String renderFileHeader(Map<String, Object> context) {
+        String header = openApiGeneratorProperties.getFileHeader();
+        if (header == null || header.isBlank()) {
+            return "";
+        }
+        PebbleEngine engine = new PebbleEngine.Builder()
+                .loader(new StringLoader())
+                .autoEscaping(false)
+                .methodAccessValidator(new TemplateMethodAccessValidator())
+                .build();
+        Writer writer = new StringWriter();
+        try {
+            engine.getTemplate(header).evaluate(writer, context);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to render fileHeader template", e);
+        }
+        return writer.toString().stripTrailing() + "\n";
     }
 
     protected void generateModelsToFileSystem(FileSystemClientWriter writer, Map<String, Object> context) throws IOException {

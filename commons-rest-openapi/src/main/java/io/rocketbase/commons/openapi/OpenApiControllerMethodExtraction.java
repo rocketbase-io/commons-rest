@@ -309,7 +309,7 @@ public class OpenApiControllerMethodExtraction {
         Set<String> importTypes = allTypescriptTypes.stream()
                 .filter(type -> !config.getTypeConverter().getNativeTypes().contains(type.toLowerCase()))
                 .filter(type -> !runtimeImports.contains(type))
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(TreeSet::new));
 
         // All imports come from the model folder
         if (!importTypes.isEmpty()) {

@@ -397,6 +397,7 @@ Prefix `commons.openapi.generator`:
 | `required-annotations` | *(empty)* | annotation FQNs marking fields as required; replaces the default list |
 | `zod-infer-type-export` | `false` | emit `export type X = z.infer<typeof XSchema>` next to each schema |
 | `zod-infer-type-suffix` | *(empty)* | suffix for the inferred type name (e.g. `Zod` → `UserCreateCmdZod`) |
+| `file-header` | `// Auto-generated – DO NOT EDIT` | Pebble template for the first line of client and hook files; empty omits it |
 
 Fields render **optional by default** — only fields carrying one of the required-annotations
 become required (in `types.ts`) and non-nullish (in the Zod schemas). Out of the box that
@@ -415,3 +416,53 @@ tighten back down to bean-validation-only during a migration.
 	Custom types like <code>TSID</code> or <code>ObfuscatedId</code> map to
 	<code>string</code> on the TypeScript side — path variables and JSON fields just work.
 </Aside>
+
+### Stable output and the file header
+
+A generated client is often committed to git, and two branches regenerate it from
+different builds. The generator therefore writes the same bytes for the same API: types,
+imports, controllers and methods come out in alphabetical order, each imported type sits on
+its own line, and no file carries a build timestamp. A diff then shows only the endpoints
+that actually changed.
+
+Line 2 of every client and hook file comes from `file-header`. The default is the fixed
+comment `// Auto-generated – DO NOT EDIT`; an empty value drops the line.
+
+The value is a [Pebble](https://pebbletemplates.io/) template, the same engine the
+generator's own templates use, so filters, `if` and `for` all work. It is rendered once per
+generation, and every file gets the same line. These variables are available:
+
+| Variable | Content |
+|---|---|
+| `timestamp` | start of the generation run, as `java.time.Instant` |
+| `groupName` | name of the method group, e.g. `ModuleApi` |
+| `configuredGroupVar` | `groupName` with a lower-case first letter |
+| `baseUrl` | URL prefix of the generated requests |
+| `controllers` | all generated controllers |
+| `reactQueryVersion` | target version, e.g. `reactQueryVersion.name` is `v5` |
+| `generatorConfig` | all `commons.openapi.generator` properties |
+| `springDataWebConfig` | Spring Data web properties (page and sort parameter names) |
+
+`controller`, the controller a single file belongs to, is set only while that file is
+written and is empty in the header. Pebble renders unknown variables as empty text without
+failing, so a typo just disappears from the line.
+
+To get the timestamp of earlier versions back:
+
+```yaml
+commons:
+  openapi:
+    generator:
+      file-header: '// generated {{ timestamp | date("yyyy-MM-dd HH:mm:ss", timeZone="Europe/Berlin") }}'
+```
+
+<Aside type="caution">
+	A header with `timestamp` changes every client and hook file on each run. Two branches
+	that regenerate the client then conflict in every one of these files at line 2.
+</Aside>
+
+A header can combine several values:
+
+```yaml
+file-header: '// {{ groupName }} for react-query {{ reactQueryVersion.name }} – DO NOT EDIT'
+```
