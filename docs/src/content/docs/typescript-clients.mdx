@@ -397,7 +397,7 @@ Prefix `commons.openapi.generator`:
 | `required-annotations` | *(empty)* | annotation FQNs marking fields as required; replaces the default list |
 | `zod-infer-type-export` | `false` | emit `export type X = z.infer<typeof XSchema>` next to each schema |
 | `zod-infer-type-suffix` | *(empty)* | suffix for the inferred type name (e.g. `Zod` → `UserCreateCmdZod`) |
-| `file-header` | `// Auto-generated – DO NOT EDIT` | Pebble template for the first line of client and hook files; empty omits it |
+| `file-header` | `// Auto-generated – DO NOT EDIT` | Pebble template for the header comment (line 2) of client and hook files; empty omits it (since 4.1.1) |
 
 Fields render **optional by default** — only fields carrying one of the required-annotations
 become required (in `types.ts`) and non-nullish (in the Zod schemas). Out of the box that
@@ -447,7 +447,7 @@ generation, and every file gets the same line. These variables are available:
 written and is empty in the header. Pebble renders unknown variables as empty text without
 failing, so a typo just disappears from the line.
 
-To get the timestamp of earlier versions back:
+Versions before 4.1.1 wrote a timestamp here. To get it back:
 
 ```yaml
 commons:
