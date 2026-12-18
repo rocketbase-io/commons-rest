@@ -35,7 +35,7 @@ jobs:
           MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
 
       - name: Set projects Maven version to GitHub Action GUI set version
-        run: mvn org.codehaus.mojo:versions-maven-plugin:2.25.3:set "-DnewVersion=$RELEASE_VERSION"
+        run: mvn org.codehaus.mojo:versions-maven-plugin:2.26.0:set "-DnewVersion=$RELEASE_VERSION"
         env:
           RELEASE_VERSION: ${{ github.event.inputs.releaseversion }}
 
